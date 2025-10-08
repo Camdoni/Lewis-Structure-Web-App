@@ -40,13 +40,18 @@ export default function useBondDrag(bonds, setBonds, elements) {
               currentPos,
               elements,
               prev,
-              bondId
+              bondId,
+              whichEnd
             );
             if (snapped) {
               snappedToRef.current = snapped; // lock snapping
               return {
                 ...bond,
-                [whichEnd]: snapped,
+                [whichEnd]: {
+                  x: snapped.x,
+                  y: snapped.y,
+                  elementId: snapped.elementId || null,
+                },
               };
             } else {
               // No snap: follow cursor

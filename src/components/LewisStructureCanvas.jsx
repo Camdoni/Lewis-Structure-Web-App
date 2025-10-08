@@ -70,8 +70,6 @@ function LewisStructureCanvas({
       if (dragging?.bondId === bond.id || hoveredBondId === bond.id) {
         drawBondHandles(ctx, bond);
       }
-
-
     });
 
     elements.forEach((element) => {
@@ -228,6 +226,25 @@ function LewisStructureCanvas({
     endElementDrag,
   ]);
 
+  // Key Events
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key.toLowerCase() === "d") {
+        if (hoveredBondId) {
+          setBonds((prev) => prev.filter((b) => b.id !== hoveredBondId));
+        }
+
+        if (hoveredElementId) {
+          setElements((prev) => prev.filter((el) => el.id !== hoveredElementId));
+        }
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [hoveredBondId, hoveredElementId, setBonds, setElements]);
+
   // Popup selector
   const handleSelect = (selectedItem) => {
     if (activePopup === "bond") {
@@ -240,8 +257,8 @@ function LewisStructureCanvas({
       if (foundBond) {
         const newBond = {
           id: Date.now(),
-          from: { x: 100, y: 100 },
-          to: { x: 200, y: 150 },
+          from: { x: 100, y: 100, elementId: null },
+          to: { x: 200, y: 150, elementId: null},
           type: foundBond.type,
         };
 

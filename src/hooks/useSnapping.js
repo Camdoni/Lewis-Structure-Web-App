@@ -13,6 +13,7 @@ export function getBondingPoints(element) {
   const textWidth = ctx.measureText(symbol).width;
   const rectWidth = textWidth + padding * 2;
 
+  // CREATING BONDING POINTS FOR ELEMENT
   return [
     { x, y: y - verticalOffset - padding }, // top edge center
     { x: x + rectWidth / 2, y: y - verticalOffset - padding }, // top right corner
@@ -25,24 +26,46 @@ export function getBondingPoints(element) {
   ];
 }
 
-// Snap radius defaults to 30 pixels
+function isSnapDisallowed(bond, elementId, currentEnd) {
+  if (currentEnd === "from") {
+    return bond.to.elementId === elementId;
+  } else if (currentEnd === "to") {
+    return bond.from.elementId === elementId;
+  }
+  return false;
+}
+
+// Snap radius defaults to 35 pixels
 export function getSnappedBondPoint(
   pos,
   elements,
   bonds,
   draggingBondId = null,
-  radius = 30
+  draggingEnd = null,
+  radius = 35
 ) {
   let candidates = [];
 
-  // Add all bonding points from elements
+  // Add bonding points from elements where snapping allowed
   for (const el of elements) {
-    candidates.push(...getBondingPoints(el));
+    if (draggingBondId && draggingEnd) {
+      const bond = bonds.find((b) => b.id === draggingBondId);
+
+      // this if statement sees if you are dragging a bond 
+      // uses the isSnapDisallowed to detect if either point of bond is already connected to same element
+      if (bond && isSnapDisallowed(bond, el.id, draggingEnd)) {
+        continue; // skip this element
+      }
+    }
+    // Add bonding points for this element, tagged with elementId
+    candidates.push(
+      ...getBondingPoints(el).map((pt) => ({ ...pt, elementId: el.id }))
+    );
   }
 
-  // Add all bond endpoints except the currently dragged bond's handle
+  // Add bond endpoints except current dragged bond's handles
   for (const bond of bonds) {
-    if (bond.id === draggingBondId) continue; // skip the bond being dragged
+    if (bond.id === draggingBondId) continue;
     candidates.push(bond.from);
     candidates.push(bond.to);
   }
